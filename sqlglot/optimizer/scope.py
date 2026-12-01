@@ -1129,7 +1129,13 @@ def walk_in_scope(
             and (
                 isinstance(node, exp.CTE)
                 or (isinstance(node.parent, (exp.From, exp.Join)) and _is_derived_table(node))
-                or isinstance(node.parent, exp.UDTF)
+                or (
+                    isinstance(node.parent, exp.UDTF)
+                    and (
+                        type(node.parent) is exp.Lateral
+                        or isinstance(node.parent.parent, (exp.From, exp.Join))
+                    )
+                )
                 or isinstance(node, exp.UNWRAPPED_QUERIES)
             )
         ):
