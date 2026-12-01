@@ -1318,6 +1318,27 @@ SELECT day AS day FROM UNNEST(GENERATE_DATE_ARRAY((SELECT MIN(t.d) AS _col_0 FRO
 SELECT r.* FROM t, UNNEST(doc.arr) AS r;
 SELECT r.a AS a, r.b AS b FROM t AS t CROSS JOIN UNNEST(t.doc.arr) AS r;
 
+# title: subquery under IN UNNEST is qualified
+# dialect: bigquery
+# execute: false
+# schema: {"t": {"a": "INT64"}, "u": {"b": "INT64"}}
+SELECT a FROM t WHERE a IN UNNEST((SELECT ARRAY_AGG(b) FROM u));
+SELECT t.a AS a FROM t AS t WHERE t.a IN UNNEST((SELECT ARRAY_AGG(u.b) AS _col_0 FROM u AS u));
+
+# title: correlated subquery under IN UNNEST resolves the outer column
+# dialect: bigquery
+# execute: false
+# schema: {"t": {"a": "INT64"}, "u": {"b": "INT64"}}
+SELECT a FROM t WHERE a IN UNNEST((SELECT ARRAY_AGG(b) FROM u WHERE b > a));
+SELECT t.a AS a FROM t AS t WHERE t.a IN UNNEST((SELECT ARRAY_AGG(u.b) AS _col_0 FROM u AS u WHERE u.b > t.a));
+
+# title: subquery under a projected UNNEST is qualified
+# dialect: postgres
+# execute: false
+# schema: {"t": {"a": "INT"}, "u": {"b": "INT"}}
+SELECT UNNEST((SELECT ARRAY_AGG(b) FROM u)) FROM t;
+SELECT UNNEST((SELECT ARRAY_AGG(u.b) AS _col_0 FROM u AS u)) AS _col_0 FROM t AS t;
+
 # dialect: bigquery
 # execute: false
 select * from unnest ([1, 2]) as x with offset;
