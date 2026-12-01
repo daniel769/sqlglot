@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 
-from sqlglot import exp
+from sqlglot import exp, parser
 from sqlglot.dialects.dialect import build_array_lambda_func, build_date_delta_with_interval
 from sqlglot.helper import seq_get
 from sqlglot.parsers.mysql import MySQLParser
@@ -60,6 +60,7 @@ class DorisParser(MySQLParser):
         "DATE_TRUNC": _build_date_trunc,
         "L2_DISTANCE": exp.EuclideanDistance.from_arg_list,
         "MONTHS_ADD": exp.AddMonths.from_arg_list,
+        "NAMED_STRUCT": parser.build_named_struct,
         "REGEXP": exp.RegexpLike.from_arg_list,
         "SUBDATE": build_date_delta_with_interval(exp.DateSub, default_unit="DAY"),
         "TO_DATE": exp.TsOrDsToDate.from_arg_list,
